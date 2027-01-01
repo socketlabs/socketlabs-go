@@ -174,11 +174,13 @@ func getAttachments(attachments *[]message.Attachment) []serialization.Attachmen
 	results := []serialization.AttachmentJson{}
 
 	for _, sourceAttachment := range *attachments {
+		// The range variable is reused before Go 1.22. Keep a separate slice header per attachment.
+		content := sourceAttachment.Content
 		attachment := serialization.AttachmentJson{
 			Name:        sourceAttachment.Name,
 			ContentType: sourceAttachment.MimeType,
 			ContentID:   sourceAttachment.ContentID,
-			Content:     &sourceAttachment.Content,
+			Content:     &content,
 		}
 		attachment.CustomHeaders = getCustomHeaders(&sourceAttachment.CustomHeaders)
 		results = append(results, attachment)
